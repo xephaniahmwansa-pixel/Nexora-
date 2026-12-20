@@ -1,6 +1,12 @@
 # Nexora
 
-**Private AI conversations, powered entirely on your device.**
+<p align="center">
+  <img src="logo.png" alt="Nexora logo" width="180">
+</p>
+
+<p align="center">
+  <strong>Private AI conversations, powered entirely on your device.</strong>
+</p>
 
 Picture this: you're on a flight, out in the middle of nowhere, or trying to save your mobile data—and you need an AI to help you write, brainstorm, or answer a quick question. You open your usual AI app, and you're hit with a spinning wheel: "No internet connection."
 
@@ -15,6 +21,16 @@ Nexora makes getting started with offline AI straightforward:
 3. **You tap, download, and go offline.** Download a model, then chat without an internet connection.
 
 Once a model is downloaded, responses are generated locally on your device. You can use Nexora without relying on a cloud AI service or a monthly AI subscription. Nexora is offered as a one-time purchase.
+
+## Screenshots
+
+<p align="center">
+  <img src="Screenshot1.png" alt="Nexora app screenshot 1" width="230">
+  <img src="Screenshot2.png" alt="Nexora app screenshot 2" width="230">
+  <img src="Screenshot3.png" alt="Nexora app screenshot 3" width="230">
+  <img src="Screenshot4.png" alt="Nexora app screenshot 4" width="230">
+  <img src="Screenshot5.png" alt="Nexora app screenshot 5" width="230">
+</p>
 
 ## Why Nexora?
 
