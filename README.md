@@ -20,7 +20,7 @@ Nexora makes getting started with offline AI straightforward:
 2. **You pick from a custom store.** Browse a built-in catalogue of AI models matched to your device, so you can make a more informed choice.
 3. **You tap, download, and go offline.** Download a model, then chat without an internet connection.
 
-Once a model is downloaded, responses are generated locally on your device. You can use Nexora without relying on a cloud AI service or a monthly AI subscription. Nexora is offered as a one-time purchase.
+The model is stored in the Documents folder of your device ,once a model is downloaded, responses are generated locally on your device. You can use Nexora without relying on a cloud AI service or a monthly AI subscription. Nexora is offered as a one-time purchase.
 
 ## Screenshots
 
