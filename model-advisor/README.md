@@ -1,33 +1,36 @@
-# Nexora Model Advisor (GitHub Pages)
+# Nexora Model Advisor
 
-Open `index.html` to use the browser-based advisor.
-
-## Publish
-GitHub Pages → Build and deployment → Deploy from a branch → `main` and `/ (root)`.
-
-Site: https://xephaniahmwansa-pixel.github.io/Nexora-/model-advisor/
+GitHub Pages app: https://xephaniahmwansa-pixel.github.io/Nexora-/model-advisor/
 
 ## Current features
-- Manual PC hardware profile: system RAM, CPU threads, GPU name, dedicated VRAM, free storage and intended use.
-- Hardware-aware memory placement estimates that distinguish GPU-resident, GPU + system-RAM split, and system-RAM-only loading.
-- Dense vs. mixture-of-experts (MoE) model awareness, including a 125B / 6B-active MoE discovery candidate.
+- Manual PC profile: system RAM, CPU threads, GPU, dedicated VRAM, free storage and use case.
+- Hardware-aware estimates that distinguish VRAM-resident, split GPU/system-RAM, and system-RAM-only placement.
+- Dense and MoE discovery candidates; MoE active parameters are treated separately from total weight memory.
 - Live Hugging Face GGUF repository discovery and automatic listing of individual GGUF files.
-- A benchmark evidence card for a directly matched RTX PRO 6000 Blackwell / Qwen3.8 125B (6B active) llama.cpp result.
-- Browser-only quick test and starter catalogue.
+- Exact-match public benchmark evidence for RTX PRO 6000 Blackwell / Qwen3.8 125B (6B active), with no fabricated speed estimates for other combinations.
+- Optional AI explanation through a protected Cloudflare Worker. The browser sends hardware facts to the Worker; the provider key remains server-side.
 
-## Important accuracy and AI status
-This is currently a **hybrid evidence-based matching engine**, not a connected generative-AI service. It combines deterministic hardware/memory rules, live Hugging Face model discovery, and a cited public benchmark where an exact match is available. It deliberately does not invent tokens-per-second for unbenchmarked hardware/model pairs.
+## Enable the AI explanation (optional)
+The static GitHub Pages site cannot safely store an AI provider secret. Deploy the included `worker/worker.js` as a Cloudflare Worker:
 
-A true AI reasoning service still needs a protected backend (for example, a Cloudflare Worker) and a server-side AI provider key. Do not put provider secrets in GitHub Pages JavaScript. Once a backend is deployed, the advisor can send sanitized hardware/model facts to it for an AI explanation while retaining the deterministic fit checks as the source of truth.
+1. In Cloudflare Dashboard, open **Workers & Pages** and create a Worker.
+2. Paste the contents of `model-advisor/worker/worker.js` into its editor and deploy.
+3. In Worker **Settings → Variables and Secrets**, add:
+   - Secret `AI_API_KEY`: your API provider key.
+   - Variable `AI_MODEL`: a model name supported by that provider.
+   - Optional variable `AI_BASE_URL`: OpenAI-compatible API base URL, without `/chat/completions`. If omitted, it uses `https://api.openai.com/v1`.
+4. Redeploy if the dashboard requests it.
+5. Open the Nexora Model Advisor, enter your PC specs, paste the Worker URL into **Optional secure AI backend URL**, then click **Ask AI to explain these recommendations**.
 
-## Limitations
-- Q4 weight sizes are planning estimates; actual GGUF file sizes differ by model, quantization and publisher.
-- Fit estimates reserve memory for the OS/runtime but cannot guarantee successful loading. Context length, KV cache, driver, backend, CPU memory bandwidth, PCIe and runtime settings all matter.
-- A model that fits across GPU VRAM and system RAM may be much slower than one fully resident in VRAM.
-- Benchmark speed is only shown for the exact matched published profile; it is not a universal guarantee.
-- Browser APIs cannot reliably detect exact GPU, VRAM, free disk, thermal state or actual local inference speed.
-- Hugging Face search requires internet access.
+The Worker only accepts browser requests from `https://xephaniahmwansa-pixel.github.io`. Never put `AI_API_KEY` in `index.html`, GitHub Pages settings, or any public repository file. An API provider account/key may have separate costs and is not included with ChatGPT subscriptions.
 
-## Benchmark evidence
+## Accuracy notes
+This is a hybrid evidence-based system: deterministic memory-fit checks + live Hugging Face discovery + a protected AI explanation + benchmark evidence when an exact match exists. The AI explains the supplied evidence; it is not allowed to invent benchmark speeds or overrule fit checks.
+
+Q4 weight sizes are planning estimates and vary by model/quantization. Context/KV cache, runtime buffers and OS use extra memory. A model split between VRAM and system RAM can run much slower than one fully resident in VRAM. Real speed depends on GPU architecture, memory bandwidth, CPU, PCIe, runtime, drivers, context and quantization.
+
+Browser APIs cannot reliably detect exact GPU, VRAM, free disk, thermals or actual local inference speed. Hugging Face discovery requires internet access.
+
+## Benchmark references
 - RTX PRO 6000 Blackwell llama.cpp results: https://llamaperf.com/engine/llama-cpp/rtx-pro-6000-blackwell
-- General GPU/model benchmark suites: https://gpucompare.com/benchmarks
+- GPU benchmark suites: https://gpucompare.com/benchmarks
