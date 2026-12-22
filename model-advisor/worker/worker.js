@@ -1,6 +1,5 @@
 const ALLOWED_ORIGIN = "https://xephaniahmwansa-pixel.github.io";
 const MAX_BODY = 12000;
-const POLLINATIONS_URL = "https://text.pollinations.ai/";
 
 function cors() {
   return {
@@ -45,16 +44,31 @@ Use clear caveats for memory estimates. Do not include markdown fences or text o
       { role: "user", content: "Analyse these raw PC specifications and independently choose model recommendations:\n" + JSON.stringify(specs) }
     ];
 
-    let upstream;
-    try {
-      upstream = await fetch(POLLINATIONS_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "text/plain" },
-        body: JSON.stringify({ messages, model: "openai", jsonMode: true })
+    if (!env.AI || typeof env.AI.run !== "function") {
+      return new Response(JSON.stringify({ error: "Cloudflare Workers AI is not connected yet. Add an AI binding named AI in Worker Settings > Bindings, then retry." }), {
+        status: 503, headers: { ...headers, "Content-Type": "application/json", "Cache-Control": "no-store" }
       });
-    } catch {
-      return new Response(JSON.stringify({ error: "The free AI service could not be reached. Please try again later." }), {
-        status: 502, headers: { ...headers, "Content-Type": "application/json" }
+    }
+
+    let aiResult;
+    try {
+      aiResult = await env.AI.run("@cf/zai-org/glm-4.7-flash", {
+        messages,
+        max_tokens: 3500,
+        temperature: 0.2
+      });
+    } catch (error) {
+      return new Response(JSON.stringify({ error: "Cloudflare Workers AI could not complete the recommendation. Check the AI binding, model availability and daily free allocation.", detail: String(error?.message || error).slice(0, 500) }), {
+        status: 502, headers: { ...headers, "Content-Type": "application/json", "Cache-Control": "no-store" }
+      });
+    }
+
+    const answerText = typeof aiResult === "string"
+      ? aiResult
+      : (aiResult?.response || aiResult?.result?.response || aiResult?.choices?.[0]?.message?.content || "");
+    if (!answerText) {
+      return new Response(JSON.stringify({ error: "Cloudflare Workers AI returned an empty response. Please try again." }), {
+        status: 502, headers: { ...headers, "Content-Type": "application/json", "Cache-Control": "no-store" }
       });
     }
 
