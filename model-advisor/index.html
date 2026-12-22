@@ -21,7 +21,7 @@ async function manualRecommend(){
  const candidates=use==='code'?
  [{name:'Qwen2.5-Coder 0.5B',need:1,ram:4,q:'Qwen2.5 Coder 0.5B GGUF'},{name:'Qwen2.5-Coder 1.5B',need:2.5,ram:6,q:'Qwen2.5 Coder 1.5B GGUF'},{name:'Qwen2.5-Coder 3B',need:4.5,ram:8,q:'Qwen2.5 Coder 3B GGUF'},{name:'Qwen2.5-Coder 7B',need:9,ram:16,q:'Qwen2.5 Coder 7B GGUF'}]:
  [{name:'Qwen2.5 0.5B Instruct',need:1,ram:4,q:'Qwen2.5 0.5B Instruct GGUF'},{name:'Llama 3.2 1B Instruct',need:2,ram:4,q:'Llama 3.2 1B Instruct GGUF'},{name:'Qwen2.5 3B Instruct',need:4.5,ram:8,q:'Qwen2.5 3B Instruct GGUF'},{name:'Llama 3.1 8B Instruct',need:9,ram:16,q:'Llama 3.1 8B Instruct GGUF'},{name:'Qwen2.5 14B Instruct',need:17,ram:32,q:'Qwen2.5 14B Instruct GGUF'}];
- const usable=candidates.filter(x=>vram>0?x.need<=memoryBudget:x.ram<=ram);
+ const usable=candidates.filter(x=>x.ram<=ram&&(vram>0?x.need<=memoryBudget:true));
  const best=usable.length?usable[usable.length-1]:candidates[0];
  const diskWarning=disk>0&&disk<best.need*1.5?' Your free storage may be tight; keep extra space for downloads and app files.':'';
  const basis=vram>0?'dedicated GPU VRAM (estimated usable '+memoryBudget.toFixed(1)+' GB)':'system RAM (allowing about 3 GB for Windows and other apps)';
