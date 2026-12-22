@@ -1,0 +1,274 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#07101f"><title>Nexora Model Advisor</title><style>
+:root{color-scheme:dark;--bg:#07101f;--panel:#101d33;--line:#29466c;--blue:#4f8cff;--cyan:#64dcff;--muted:#9aacc8;--text:#eff5ff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0%,#173568 0,transparent 42%),radial-gradient(ellipse at 90% 20%,#30205b 0,transparent 30%),var(--bg);font:15px/1.55 system-ui;color:var(--text)}button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;background:linear-gradient(120deg,#3979ef,#7358e9);color:white;font-weight:700}button:disabled{opacity:.5}.wrap{max-width:1080px;margin:auto;padding:26px 20px 60px}.top,.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.top{margin-bottom:28px}.brand{font-weight:850;letter-spacing:.12em}.brand span{color:var(--cyan)}.tag,.pill{font-size:11px;color:#a9d8ff;border:1px solid #315c8b;padding:5px 10px;border-radius:30px}.hero{padding:38px;border:1px solid #31517c;border-radius:26px;background:linear-gradient(135deg,#122747ee,#12172eee);box-shadow:0 22px 80px #0006}.eyebrow{color:var(--cyan);font-size:12px;font-weight:800;letter-spacing:.18em}.hero h1{font-size:clamp(32px,6vw,54px);line-height:1.05;margin:12px 0}.muted,.note{color:var(--muted)}.actions,.searchrow{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.secondary{background:#1b2d4b;border:1px solid var(--line)}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:18px}.card{grid-column:span 12;background:#0e1a2ddd;border:1px solid var(--line);border-radius:20px;padding:22px;min-width:0}.half{grid-column:span 6}.third{grid-column:span 4}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}.stat{background:#152743;border:1px solid #263f61;border-radius:14px;padding:14px}.stat strong{display:block;font-size:23px}.stat small{color:var(--muted)}.bar{height:9px;background:#263750;border-radius:9px;overflow:hidden;margin:12px 0}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#4d8dff,#62dcff)}input,select{background:#0a1526;color:var(--text);border:1px solid var(--line);border-radius:11px;padding:11px}input{width:100%}.searchrow input{flex:1;min-width:160px}.model{border:1px solid #29466c;background:#13243d;border-radius:15px;padding:16px;margin-top:10px}.model h3{margin:0 0 5px;font-size:16px}.model p{margin:5px 0;color:var(--muted);font-size:13px}.model a{color:#8dcaff;text-decoration:none;font-weight:700}.note{font-size:12px}.hidden{display:none}.footer{text-align:center;color:#8193ae;font-size:12px;margin-top:28px}@media(max-width:700px){.half,.third{grid-column:span 12}.hero{padding:25px}.stats{grid-template-columns:1fr 1fr}}
+.hardwareResults{display:grid;gap:8px;margin:10px 0 16px}.hardware-hit{display:block;width:100%;text-align:left;background:#101f37;border:1px solid #29466c;border-radius:12px;padding:12px;color:#eff5ff}.hardware-hit:hover{border-color:#64dcff}.hardware-hit small{display:block;color:#9aacc8;font-weight:400}.hardwareResults:empty{display:none}</style></head><body><main class="wrap"><header class="top"><div class="brand">NEXORA<span> / MODEL ADVISOR</span></div><div class="tag">PC EDITION · BROWSER TOOL</div></header>
+<section class="hero"><div class="eyebrow">LOCAL AI, MATCHED TO YOUR MACHINE</div><h1>Find the right model<br>for your PC.</h1><p class="muted">Analyse memory placement, distinguish dense and MoE models, then discover downloadable GGUF files. Speed is shown only where a matching public benchmark exists.</p><div class="actions"><button id="start">Run PC test</button><button class="secondary" id="skip">Browse models</button></div><p class="note">The test runs locally in your browser. It does not install software or upload benchmark data.</p></section>
+
+<section class="grid"><div class="card" id="hardwareFinder">
+<div class="row"><div><h2>Identify your PC hardware</h2><p class="muted">Search your complete PC model on Google, then browse compatible GGUF models below.</p></div><span class="pill">PC MODEL LOOKUP</span></div>
+
+<div id="pcSearchPanel"><label>Search laptop or workstation model<input id="pcSearch" type="search" placeholder="e.g. Dell XPS 15 9530, Lenovo Legion 5, HP ZBook"></label><div class="actions"><button type="button" id="pcSearchBtn">Search PC on Google</button></div><div id="googlePcPanel" class="model hidden" aria-live="polite"><strong id="googlePcTitle">Google search</strong><p class="note">Check the exact configuration, manufacturer specifications and independent AI model benchmarks before choosing a model.</p><a id="googlePcLink" href="#" target="_blank" rel="noopener">Open Google results ↗</a></div><p class="note">Step 1: enter your exact PC model. Step 2: tap Search PC on Google. Step 3: use the Google window to verify the specifications, then enter them below.</p></div>
+
+<div id="hardwareStatus" class="note" aria-live="polite">Hardware database loads when you search. No account or API key required.</div><div id="hardwareResults" class="hardwareResults"></div>
+
+<div class="model" id="componentLookup">
+  <h3>Look up individual components (optional)</h3>
+  <p class="note">Search a CPU or GPU if you know its name. Select a result to fill in the fields below. You can also enter everything manually.</p>
+  <div class="grid" style="margin-top:10px">
+    <div class="card half" style="padding:14px">
+      <label>Search processor<input id="cpuSearch" type="search" placeholder="e.g. Intel Core i7-13700H"></label>
+      <div id="cpuResults" class="hardwareResults"></div>
+    </div>
+    <div class="card half" style="padding:14px">
+      <label>Search graphics card<input id="gpuSearch" type="search" placeholder="e.g. NVIDIA RTX 4070 Laptop GPU"></label>
+      <div id="gpuResults" class="hardwareResults"></div>
+    </div>
+  </div>
+</div>
+
+<div class="model" id="manualProfile">
+  <h3>Enter or confirm your PC specifications</h3>
+  <p class="note">Use the exact configuration of your PC. If a value is unknown, leave it blank; installed system RAM is required for recommendations.</p>
+  <div class="grid" style="margin-top:10px">
+    <div class="card third" style="padding:14px">
+      <label>System RAM (GB) *
+        <input id="manualRam" type="number" min="1" max="2048" step="1" placeholder="e.g. 32">
+      </label>
+    </div>
+    <div class="card third" style="padding:14px">
+      <label>CPU logical threads
+        <input id="manualCpu" type="number" min="1" max="512" step="1" placeholder="e.g. 16">
+      </label>
+    </div>
+    <div class="card third" style="padding:14px">
+      <label>Free storage (GB)
+        <input id="manualDisk" type="number" min="0" max="100000" step="1" placeholder="e.g. 250">
+      </label>
+    </div>
+    <div class="card half" style="padding:14px">
+      <label>GPU model
+        <input id="manualGpu" type="text" placeholder="e.g. NVIDIA RTX 4070">
+      </label>
+    </div>
+    <div class="card half" style="padding:14px">
+      <label>Dedicated GPU VRAM (GB)
+        <input id="manualVram" type="number" min="0" max="2048" step="0.5" placeholder="e.g. 12">
+      </label>
+    </div>
+    <div class="card half" style="padding:14px">
+      <label>What will you use the AI for?
+        <select id="manualUse">
+          <option value="chat">Chat, writing and general tasks</option>
+          <option value="code">Programming and coding</option>
+        </select>
+      </label>
+    </div>
+    <div class="card half" style="padding:14px;display:flex;align-items:end">
+      <button type="button" id="manualRecommend" style="width:100%">Find compatible AI models</button>
+    </div>
+  </div>
+  <div id="manualResult" class="model hidden" aria-live="polite"></div>
+</div>
+<p class="note">Data: <a href="https://github.com/GetTechAPI/TechAPI" target="_blank" rel="noopener">GetTechAPI</a>, CC BY-SA 4.0. Verification varies by record; unknown values are not guessed.</p>
+</div></section>
+<section id="results" class="grid hidden"><div class="card"><div class="row"><h2>Your device profile</h2><span class="pill" id="grade">NOT TESTED</span></div><div class="stats"><div class="stat"><strong id="ram">—</strong><small>Estimated RAM</small></div><div class="stat"><strong id="threads">—</strong><small>Logical CPU threads</small></div><div class="stat"><strong id="speed">—</strong><small>Browser test score</small></div></div><div class="bar"><i id="meter"></i></div><p class="muted" id="summary">Run the test to build your profile.</p><p class="note" id="limits"></p></div><div class="card half"><h2>Recommended model range</h2><div id="recommendation" class="muted">Your suggested model sizes will appear here.</div></div><div class="card half"><h2>Hardware notes</h2><div id="hardware" class="muted">Browser-visible information only.</div></div></section>
+<section id="catalogue" class="grid"><div class="card"><div class="row"><div><h2>Model library</h2><p class="muted">Starter picks and live Hugging Face GGUF discovery.</p></div><span class="pill">GGUF</span></div><div class="searchrow"><input id="query" placeholder="Search models or creators (e.g. Qwen 2.5)"><button id="search">Search Hugging Face</button></div><div class="row"><label class="note"><input type="checkbox" id="recommendedOnly" style="width:auto"> Show recommended starter picks</label><select id="kind"><option value="all">All model types</option><option value="chat">Chat / general</option><option value="code">Coding</option></select></div><div id="models"></div><div id="online" aria-live="polite"></div><p class="note">Downloads use the publisher's Hugging Face file link and your normal browser download location. Check licences and file sizes before downloading.</p></div></section>
+<section class="grid"><div class="card third"><h2>What the test can see</h2><p class="muted">Logical CPU thread count, optional browser memory hint, and a short JavaScript workload score.</p></div><div class="card third"><h2>What it cannot see</h2><p class="muted">Exact CPU/GPU models, dedicated VRAM, exact free disk space, thermal limits, or real model tokens-per-second.</p></div><div class="card third"><h2>Privacy</h2><p class="muted">The benchmark stays on this page. Hugging Face search sends your search text to Hugging Face only when requested.</p></div></section><footer class="footer">Nexora Model Advisor · Estimates are guidance, not a guarantee of model performance.</footer></main>
+<script>
+const $=id=>document.getElementById(id);let profile=null;
+const picks=[{name:"Qwen2.5 0.5B Instruct",type:"chat",ram:2,size:"~0.5 GB",repo:"Qwen/Qwen2.5-0.5B-Instruct-GGUF",file:"qwen2.5-0.5b-instruct-q4_k_m.gguf",desc:"Very small general assistant for low-memory PCs."},{name:"Llama 3.2 1B Instruct",type:"chat",ram:4,size:"~0.8 GB",repo:"bartowski/Llama-3.2-1B-Instruct-GGUF",file:"Llama-3.2-1B-Instruct-Q4_K_M.gguf",desc:"Compact chat model for entry-level systems."},{name:"Qwen2.5 3B Instruct",type:"chat",ram:8,size:"~2.0 GB",repo:"Qwen/Qwen2.5-3B-Instruct-GGUF",file:"qwen2.5-3b-instruct-q4_k_m.gguf",desc:"Balanced small model; allow extra RAM for context and the OS."},{name:"Llama 3.1 8B Instruct",type:"chat",ram:16,size:"~4.9 GB",repo:"bartowski/Meta-Llama-3.1-8B-Instruct-GGUF",file:"Meta-Llama-3.1-8B-Instruct-Q4_K_M.gguf",desc:"Stronger general model; 16 GB system RAM is a practical starting point."},{name:"Qwen2.5-Coder 7B Instruct",type:"code",ram:16,size:"~4.7 GB",repo:"Qwen/Qwen2.5-Coder-7B-Instruct-GGUF",file:"qwen2.5-coder-7b-instruct-q4_k_m.gguf",desc:"Coding-focused model; needs headroom beyond the file size."},{name:"Qwen2.5 14B Instruct",type:"chat",ram:32,size:"~9 GB",repo:"Qwen/Qwen2.5-14B-Instruct-GGUF",file:"qwen2.5-14b-instruct-q4_k_m.gguf",desc:"Larger model for high-memory machines."},{name:"Qwen2.5 32B Instruct",type:"chat",ram:48,size:"~20 GB",repo:"Qwen/Qwen2.5-32B-Instruct-GGUF",file:"qwen2.5-32b-instruct-q4_k_m.gguf",desc:"Large model for high-memory PCs and GPU offload."},{name:"Llama 3.3 70B Instruct",type:"chat",ram:64,size:"~43 GB",repo:"bartowski/Meta-Llama-3.3-70B-Instruct-GGUF",file:"Meta-Llama-3.3-70B-Instruct-Q4_K_M.gguf",desc:"Very large model for workstation-class memory."},{name:"Qwen2.5-Coder 14B",type:"code",ram:32,size:"~9 GB",repo:"Qwen/Qwen2.5-Coder-14B-Instruct-GGUF",file:"qwen2.5-coder-14b-instruct-q4_k_m.gguf",desc:"Large coding model."},{name:"Qwen2.5-Coder 32B",type:"code",ram:48,size:"~20 GB",repo:"Qwen/Qwen2.5-Coder-32B-Instruct-GGUF",file:"qwen2.5-coder-32b-instruct-q4_k_m.gguf",desc:"Large coding model for GPU-assisted systems."},{name:"Qwen2.5-Coder 70B",type:"code",ram:64,size:"~43 GB",repo:"Qwen/Qwen2.5-Coder-70B-Instruct-GGUF",file:"qwen2.5-coder-70b-instruct-q4_k_m.gguf",desc:"Very large coding model for workstation-class memory."}];
+function link(repo,file){return 'https://huggingface.co/'+repo+'/resolve/main/'+encodeURIComponent(file)+'?download=true'}
+function render(){let only=$('recommendedOnly').checked,kind=$('kind').value;let list=picks.filter(m=>(!only||!profile||m.ram<=profile.ram*.72)&&(kind==='all'||m.type===kind));$('models').innerHTML=list.map(m=>'<article class="model"><div class="row"><h3>'+m.name+'</h3><span class="pill">'+m.size+' · Q4_K_M</span></div><p>'+m.desc+'</p><p>Suggested system RAM: '+m.ram+' GB · '+(m.type==='code'?'Coding':'General chat')+'</p><a href="'+link(m.repo,m.file)+'" target="_blank" rel="noopener">Download GGUF ↗</a> · <a href="https://huggingface.co/'+m.repo+'" target="_blank" rel="noopener">Repository ↗</a></article>').join('')||'<p class="muted">No picks match these filters. Try another filter.</p>'}
+
+
+const TECHAPI='https://gettechapi.github.io/TechAPI/v1/';
+const hardwareCache={};
+let selectedCPU=null,selectedGPU=null;
+function rowObject(fields,row){if(row&&typeof row==='object'&&!Array.isArray(row))return row;const o={};(fields||[]).forEach((k,i)=>o[k]=row[i]);return o;}
+function rowsFrom(data){const fields=data.fields||data.columns||[];let rows=data.rows||data.results||data.items||data.records||data.data||[];if(!Array.isArray(rows)&&rows&&typeof rows==='object')rows=Object.values(rows);return rows.map(x=>rowObject(fields,x)).filter(x=>x&&typeof x==='object');}
+async function hardwareRows(collection){if(!hardwareCache[collection])hardwareCache[collection]=fetch(TECHAPI+collection+'/search.json').then(r=>{if(!r.ok)throw Error('Database returned '+r.status);return r.json()}).then(rowsFrom);return hardwareCache[collection];}
+function val(obj,...keys){for(const k of keys){const v=obj?.[k];if(v!==undefined&&v!==null&&v!=='')return v;}return null;}
+function nestedText(obj,keys){for(const k of keys){const v=obj?.[k];if(typeof v==='string'&&v.trim())return v;if(v&&typeof v==='object'&&(v.name||v.model))return v.name||v.model;}return null;}
+function recordUrl(collection,row){return row.url||TECHAPI+collection+'/'+encodeURIComponent(row.slug||row.id||'')+'/index.json';}
+function hitButton(title,sub,fn){const b=document.createElement('button');b.type='button';b.className='hardware-hit';b.innerHTML='<strong>'+escapeHtml(title)+'</strong><small>'+escapeHtml(sub||'Select this record')+'</small>';b.onclick=fn;return b;}
+async function searchHardware(collection,q,target,limit=18){target.innerHTML='';if(!q.trim())return;target.textContent='Searching hardware database…';try{const rows=await hardwareRows(collection),needle=q.toLowerCase().trim();const matches=rows.filter(r=>JSON.stringify([r.name,r.brand,r.slug,r.model,r.manufacturer,r.year]).toLowerCase().includes(needle)).slice(0,limit);target.innerHTML='';if(!matches.length){target.textContent='No matches found. Try a shorter model name.';return;}matches.forEach(r=>target.appendChild(hitButton([r.brand,r.name].filter(Boolean).join(' '),[r.year,r.segment,r.verified===true?'Verified':r.verified===false?'Not verified':'Verification unknown'].filter(Boolean).join(' · '),()=>loadHardwareRecord(collection,r,target))));}catch(e){target.textContent='Could not load the hardware catalog: '+e.message;}}
+async function loadHardwareRecord(collection,row,target){target.innerHTML='Loading selected hardware…';try{const response=await fetch(recordUrl(collection,row));if(!response.ok)throw Error('Record returned '+response.status);const d=await response.json();if(collection==='cpus')applyCPU(d);else if(collection==='gpus')applyGPU(d);else applyLaptop(d);const sources=Array.isArray(d.source_urls)?d.source_urls:[];target.innerHTML='<p class="note">Selected: '+escapeHtml(d.name||row.name||'Hardware record')+' · '+(d.verified===true?'Verified against cited source':d.verified===false?'Not verified':'Verification status unavailable')+'. Check the PC specs below.</p>'+(sources.length?'<p class="note">Sources: '+sources.slice(0,3).map((u,n)=>'<a href="'+escapeHtml(u)+'" target="_blank" rel="noopener">Source '+(n+1)+'</a>').join(' · ')+'</p>':'');$('manualRam').scrollIntoView({behavior:'smooth',block:'center'});}catch(e){target.textContent='Could not open that hardware record: '+e.message;}}
+function applyCPU(d){selectedCPU=d;$('manualCpu').value=val(d,'threads','logical_processors')||'';$('manualCpu').title=d.name||'Selected CPU';$('hardwareStatus').textContent='CPU selected: '+(d.name||'CPU')+(val(d,'cores')?' · '+val(d,'cores')+' cores':'')+(val(d,'threads')?' · '+val(d,'threads')+' threads':'')+'.';}
+function applyGPU(d){selectedGPU=d;$('manualGpu').value=d.name||'';$('manualVram').value=val(d,'vram_gb','memory_gb','dedicated_memory_gb')??'';$('hardwareStatus').textContent='GPU selected: '+(d.name||'GPU')+(val(d,'vram_gb','memory_gb','dedicated_memory_gb')?' · '+val(d,'vram_gb','memory_gb','dedicated_memory_gb')+' GB listed VRAM':' · VRAM not listed; enter it manually if known')+'.';}
+function applyLaptop(d){const cpu=nestedText(d,['cpu','cpu_name','processor','processor_name','processor_model']);const gpu=nestedText(d,['gpu','gpu_name','gpu_model','graphics','graphics_card','graphics_name']);const ram=val(d,'ram_gb','memory_gb','system_ram_gb','ram_capacity_gb');const threads=val(d,'cpu_threads','threads');const vram=val(d,'vram_gb','gpu_memory_gb','gpu_vram_gb','graphics_memory_gb');if(cpu)$('manualCpu').value=threads||'';if(gpu)$('manualGpu').value=gpu;if(ram)$('manualRam').value=ram;if(vram)$('manualVram').value=vram;$('hardwareStatus').textContent='Laptop selected: '+(d.name||'Model')+'. '+[cpu?'CPU: '+cpu:null,gpu?'GPU: '+gpu:null,ram?'RAM: '+ram+' GB':null].filter(Boolean).join(' · ')+' Check and edit the fields below; laptop variants can differ.';}
+$('pcSearchBtn').onclick=()=>{const q=$('pcSearch').value.trim();if(!q){$('hardwareStatus').textContent='Enter a PC model first.';return;}const query=q+' specifications CPU GPU RAM VRAM AI models that can run performance';const url='https://www.google.com/search?q='+encodeURIComponent(query);$('googlePcPanel').classList.remove('hidden');$('googlePcTitle').textContent='Google results for: '+q;$('googlePcLink').href=url;$('hardwareStatus').textContent='Google search opened for '+q+'. Verify the exact configuration before entering specifications.';window.open(url,'_blank','noopener');};
+$('pcSearch').addEventListener('keydown',e=>{if(e.key==='Enter')$('pcSearchBtn').click()});
+if($('cpuSearch'))$('cpuSearch').addEventListener('input',()=>{clearTimeout(window.nexoraCpuTimer);window.nexoraCpuTimer=setTimeout(()=>searchHardware('cpus',$('cpuSearch').value,$('cpuResults'),14),260)});
+if($('gpuSearch'))$('gpuSearch').addEventListener('input',()=>{clearTimeout(window.nexoraGpuTimer);window.nexoraGpuTimer=setTimeout(()=>searchHardware('gpus',$('gpuSearch').value,$('gpuResults'),14),260)});
+
+async function manualRecommend(){
+ const ram=Number($('manualRam').value),cpu=Number($('manualCpu').value)||0,vram=Number($('manualVram').value)||0,disk=Number($('manualDisk').value)||0,use=$('manualUse').value,gpu=$('manualGpu').value.trim();
+ const out=$('manualResult');
+ if(!ram||ram<1||ram>512){out.classList.remove('hidden');out.textContent='Enter your system RAM in GB first.';return;}
+ out.classList.remove('hidden');out.innerHTML='<p class="muted">Analysing hardware, model architecture and memory placement…</p>';
+ const gpuName=gpu.toLowerCase();
+ const isPro6000=/rtx\s*pro\s*6000.*blackwell|rtx\s*6000.*blackwell/.test(gpuName);
+ const is5090=/rtx\s*5090/.test(gpuName),is4090=/rtx\s*4090/.test(gpuName),is3090=/rtx\s*3090/.test(gpuName),isA6000=/rtx\s*a6000|a6000/.test(gpuName);
+ const gpuKnown=isPro6000||is5090||is4090||is3090||isA6000;
+ const gpuLabel=isPro6000?'NVIDIA RTX PRO 6000 Blackwell':is5090?'NVIDIA RTX 5090':is4090?'NVIDIA RTX 4090':is3090?'NVIDIA RTX 3090':isA6000?'NVIDIA RTX A6000':gpu||'Unspecified GPU';
+ const gpuReserve=vram>0?Math.max(0,vram-2):0;
+ const hostReserve=Math.max(0,ram-5);
+ const candidates=use==='code'?[
+  {name:'Qwen2.5-Coder 0.5B',need:0.7,active:0.5,arch:'Dense',q:'Qwen2.5 Coder 0.5B GGUF'},
+  {name:'Qwen2.5-Coder 1.5B',need:1.2,active:1.5,arch:'Dense',q:'Qwen2.5 Coder 1.5B GGUF'},
+  {name:'Qwen2.5-Coder 3B',need:2.2,active:3,arch:'Dense',q:'Qwen2.5 Coder 3B GGUF'},
+  {name:'Qwen2.5-Coder 7B',need:5,active:7,arch:'Dense',q:'Qwen2.5 Coder 7B GGUF'},
+  {name:'Qwen2.5-Coder 14B',need:9.5,active:14,arch:'Dense',q:'Qwen2.5 Coder 14B GGUF'},
+  {name:'Qwen2.5-Coder 32B',need:21,active:32,arch:'Dense',q:'Qwen2.5 Coder 32B GGUF'},
+  {name:'Qwen3.8 125B (6B active)',need:76,active:6,arch:'MoE · 6B active',q:'Qwen3.8 125B GGUF'}
+ ]:[
+  {name:'Qwen2.5 0.5B Instruct',need:0.7,active:0.5,arch:'Dense',q:'Qwen2.5 0.5B Instruct GGUF'},
+  {name:'Llama 3.2 1B Instruct',need:0.9,active:1,arch:'Dense',q:'Llama 3.2 1B Instruct GGUF'},
+  {name:'Qwen2.5 3B Instruct',need:2.2,active:3,arch:'Dense',q:'Qwen2.5 3B Instruct GGUF'},
+  {name:'Llama 3.1 8B Instruct',need:5,active:8,arch:'Dense',q:'Llama 3.1 8B Instruct GGUF'},
+  {name:'Qwen2.5 14B Instruct',need:9.5,active:14,arch:'Dense',q:'Qwen2.5 14B Instruct GGUF'},
+  {name:'Qwen2.5 32B Instruct',need:21,active:32,arch:'Dense',q:'Qwen2.5 32B Instruct GGUF'},
+  {name:'Llama 3.3 70B Instruct',need:43,active:70,arch:'Dense',q:'Llama 3.3 70B Instruct GGUF'},
+  {name:'Qwen3.8 125B (6B active)',need:76,active:6,arch:'MoE · 6B active',q:'Qwen3.8 125B GGUF'}
+ ];
+ const scored=candidates.map(m=>{
+  const gpuFit=vram>0&&m.need<=gpuReserve;
+  const splitFit=vram>0&&m.need>gpuReserve&&m.need<=gpuReserve+hostReserve;
+  const cpuFit=m.need<=hostReserve;
+  const fits=gpuFit||splitFit||cpuFit;
+  const mode=gpuFit?'GPU-resident':splitFit?'GPU + system RAM':cpuFit?'System RAM only':'Does not fit estimated memory';
+  const quality=gpuFit?'Best placement':splitFit?'Can fit with layer offload':cpuFit?'Can load, likely slower':'Insufficient headroom';
+  return {...m,fits,mode,quality,gpuFit,splitFit,cpuFit};
+ }).filter(m=>m.fits);
+ const sorted=scored.sort((a,b)=>a.need-b.need);
+ const benchmark=isPro6000?{model:'Qwen3.8 125B · 6B active',speed:'105.5 tok/s median',url:'https://llamaperf.com/engine/llama-cpp/rtx-pro-6000-blackwell',detail:'llama.cpp, 4-bit, whole model in memory; reported median from two plain runs.'}:null;
+ const diskIssue=disk>0?sorted.filter(m=>m.need>disk).length:0;
+ out.innerHTML='<h3>Hardware-aware results</h3><p class="muted">'+escapeHtml(gpuLabel)+(vram?' · '+vram+' GB dedicated VRAM':' · VRAM not supplied')+' · '+ram+' GB system RAM'+(cpu?' · '+cpu+' CPU threads':'')+'</p><div class="stats"><div class="stat"><strong>'+gpuReserve.toFixed(1)+' GB</strong><small>Estimated usable VRAM</small></div><div class="stat"><strong>'+hostReserve.toFixed(1)+' GB</strong><small>Estimated usable system RAM</small></div><div class="stat"><strong>'+sorted.length+'</strong><small>Models passing fit estimate</small></div></div><p class="note">This engine separates GPU-resident, split GPU/CPU-RAM, and CPU-only loading. It does not pretend system RAM and VRAM have equal speed. Approximate Q4 model-file sizes are planning values; context/KV cache, runtime buffers and Windows need additional memory.</p>'+(benchmark?'<section class="model"><h3>Published benchmark match</h3><p><strong>'+benchmark.speed+'</strong> on '+benchmark.model+'</p><p>'+benchmark.detail+'</p><a href="'+benchmark.url+'" target="_blank" rel="noopener">View benchmark evidence ↗</a></section>':'<p class="note">No directly matched benchmark is currently stored for this exact GPU/model combination. Nexora will show fit and placement, not invent tokens-per-second.</p>')+(diskIssue?'<p class="note">Storage warning: '+diskIssue+' matching model(s) have estimated weights larger than your entered free storage.</p>':'')+'<div id="manualOnline"><p class="muted">Finding real GGUF repositories for eligible models…</p></div>';
+ const online=$('manualOnline');
+ try{
+  if(!sorted.length){online.innerHTML='<p>No model in the current catalogue fits the estimated available memory. You can still browse Hugging Face manually below.</p>';return;}
+  const results=await Promise.all(sorted.map(async model=>{
+   const response=await fetch('https://huggingface.co/api/models?search='+encodeURIComponent(model.q)+'&filter=gguf&sort=downloads&direction=-1&limit=3');
+   if(!response.ok)throw Error('Hugging Face returned '+response.status);
+   return {model,items:(await response.json()).filter(x=>x.id).slice(0,3)};
+  }));
+  online.innerHTML='<h3>Models that fit your estimated memory</h3>'+results.map(({model,items})=>'<section class="model"><div class="row"><h3>'+escapeHtml(model.name)+'</h3><span class="pill">'+escapeHtml(model.mode)+' · ~'+model.need+' GiB</span></div><p>'+escapeHtml(model.arch)+' · '+escapeHtml(model.quality)+'</p>'+(items.length?items.map(x=>'<article class="model"><h3>'+escapeHtml(x.id)+'</h3><p>Downloads: '+(x.downloads||0).toLocaleString()+'</p><a href="https://huggingface.co/'+encodeURIComponent(x.id)+'" target="_blank" rel="noopener">Open repository ↗</a><div class="files" data-files-for="'+escapeHtml(x.id)+'">Loading GGUF files…</div></article>').join(''):'<p class="muted">No repository match found for this model name.</p>')+'</section>').join('');
+  online.querySelectorAll('[data-files-for]').forEach(box=>files(box.dataset.filesFor,box));
+ }catch(e){online.innerHTML='<p class="muted">The hardware analysis is ready, but Hugging Face discovery failed. Check your connection and retry.</p>';}
+}function escapeHtml(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+if($('manualRecommend'))$('manualRecommend').onclick=manualRecommend;
+
+function estimate(){let mem=Number(navigator.deviceMemory)||0,threads=navigator.hardwareConcurrency||0,n=1200000,arr=new Float64Array(12000);for(let i=0;i<arr.length;i++)arr[i]=Math.random();let t=performance.now(),sum=0;for(let k=0;k<n;k++)sum+=Math.sqrt(arr[k%arr.length]+(k%17));let ms=performance.now()-t,score=Math.max(1,Math.round(n/ms)),ram=mem||(threads>=12?16:threads>=8?8:threads>=4?4:2),tier=ram>=32?'High':ram>=16?'Strong':ram>=8?'Balanced':ram>=4?'Entry':'Basic';profile={ram,threads,score,tier,mem};$('results').classList.remove('hidden');$('ram').textContent=mem?mem+' GB':'Unknown*';$('threads').textContent=threads||'Unknown';$('speed').textContent=score.toLocaleString();$('grade').textContent=tier.toUpperCase()+' PROFILE';$('meter').style.width=Math.min(100,score/900*100)+'%';$('summary').textContent='Browser workload completed in '+ms.toFixed(0)+' ms. This is a relative browser benchmark, not model tokens per second.';$('recommendation').textContent=ram>=32?'Try 8B–14B Q4 models; larger models may work with sufficient memory.':ram>=16?'Start with 3B–8B Q4 models; 7B/8B needs memory headroom.':ram>=8?'Start with 1B–3B Q4 models. A 7B model may be tight.':ram>=4?'Start with 0.5B–1B Q4 models. 3B may be tight.':'Prefer 0.5B models and close other apps; even small models may be slow.';$('hardware').innerHTML='CPU threads: '+(threads||'not exposed')+'<br>Browser memory hint: '+(mem?mem+' GB':'not exposed')+'<br>GPU / VRAM: not available to this page<br>Storage: browser quota is not reliable free-disk space';$('limits').textContent='*RAM is a browser-provided hint or a conservative estimate. Browser privacy settings may hide it. No GPU acceleration test is performed.';render()}
+$('start').onclick=()=>{$('start').disabled=true;$('start').textContent='Testing…';setTimeout(()=>{try{estimate()}finally{$('start').disabled=false;$('start').textContent='Run test again'}},80)};$('skip').onclick=()=>$('catalogue').scrollIntoView({behavior:'smooth'});$('recommendedOnly').onchange=render;$('kind').onchange=render;render();
+$('search').onclick=async()=>{let q=$('query').value.trim();if(!q){$('online').textContent='Enter a model name or creator to search.';return;}let out=$('online');out.textContent='Searching Hugging Face…';try{let url='https://huggingface.co/api/models?search='+encodeURIComponent(q)+'&filter=gguf&sort=downloads&direction=-1&limit=8';let res=await fetch(url);if(!res.ok){url='https://huggingface.co/api/models?search='+encodeURIComponent(q)+'&sort=downloads&direction=-1&limit=20';res=await fetch(url);}if(!res.ok)throw Error('Search request failed ('+res.status+')');let data=await res.json();let items=data.filter(x=>x.id);if(!items.length&&url.includes('&filter=gguf')){url='https://huggingface.co/api/models?search='+encodeURIComponent(q)+'&sort=downloads&direction=-1&limit=20';res=await fetch(url);if(!res.ok)throw Error('Search request failed ('+res.status+')');data=await res.json();items=data.filter(x=>x.id);}items=items.slice(0,8);out.innerHTML='<h3>Hugging Face results</h3>'+(items.map(x=>'<article class="model"><h3>'+x.id+'</h3><p>Downloads: '+(x.downloads||0).toLocaleString()+'</p><a href="https://huggingface.co/'+x.id+'" target="_blank" rel="noopener">Open repository ↗</a> · <button class="secondary" data-repo="'+x.id+'">Browse GGUF files</button><div class="files"></div></article>').join('')||'<p>No matching repositories found. Try a shorter model name, such as Qwen 2.5 or Llama 3.1.</p>');out.querySelectorAll('[data-repo]').forEach(b=>b.onclick=()=>files(b.dataset.repo,b.parentElement.querySelector('.files')))}catch(e){out.textContent='Hugging Face search failed: '+e.message+'. Check your internet connection and try again.'}};
+$('query').addEventListener('keydown',e=>{if(e.key==='Enter')$('search').click()})
+async function files(repo,el){el.textContent='Loading repository files…';try{let r=await fetch('https://huggingface.co/api/models/'+repo);if(!r.ok)throw Error('Could not load repository');let d=await r.json(),fs=(d.siblings||[]).filter(x=>x.rfilename&&x.rfilename.toLowerCase().endsWith('.gguf'));el.innerHTML=fs.map(f=>'<p>'+f.rfilename+' · <a href="https://huggingface.co/'+repo+'/resolve/main/'+f.rfilename.split('/').map(encodeURIComponent).join('/')+'?download=true" target="_blank" rel="noopener">Download ↗</a></p>').join('')||'No .gguf files listed in this repository.'}catch(e){el.textContent=e.message}}
+</script>
+<script>
+/* Nexora PC recommendation engine v2: local, hardware-aware; no paid AI service. */
+(()=>{
+  const $=id=>document.getElementById(id);
+  const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const nval=(o,...keys)=>{for(const k of keys){const v=o?.[k];if(v!==undefined&&v!==null&&v!=='')return v;}return null;};
+  const objName=v=>typeof v==='string'?v:(v&&typeof v==='object'?(v.name||v.model||v.product_name||''):null);
+  window.applyCPU=function(d){
+    selectedCPU=d;
+    const threads=nval(d,'threads','logical_processors','thread_count');
+    $('manualCpu').value=threads??'';
+    $('manualCpu').title=[d.name,nval(d,'cores')?nval(d,'cores')+' cores':null,threads?threads+' threads':null].filter(Boolean).join(' · ');
+    $('hardwareStatus').textContent='CPU selected: '+(d.name||'CPU')+' · '+(nval(d,'cores')??'Unknown')+' cores · '+(threads??'Unknown')+' threads · '+(d.verified===true?'Verified record':'Check source and configuration')+'.';
+  };
+  window.applyGPU=function(d){
+    selectedGPU=d;
+    const memory=nval(d,'memory_gb','vram_gb','dedicated_memory_gb','gpu_memory_gb');
+    $('manualGpu').value=d.name||'';
+    $('manualVram').value=memory??'';
+    $('hardwareStatus').textContent='GPU selected: '+(d.name||'GPU')+' · '+(memory!==null?memory+' GB VRAM':'VRAM not listed; enter it manually')+' · '+(nval(d,'memory_bandwidth_gbps')?nval(d,'memory_bandwidth_gbps')+' GB/s bandwidth':'bandwidth unavailable')+'.';
+  };
+  window.applyLaptop=function(d){
+    const cpu=objName(nval(d,'cpu','cpu_name','processor','processor_name','processor_model'));
+    const gpu=objName(nval(d,'gpu','gpu_name','gpu_model','graphics','graphics_card','graphics_name'));
+    const ram=nval(d,'ram_gb','memory_gb','system_ram_gb','ram_capacity_gb','installed_ram_gb');
+    const threads=nval(d,'cpu_threads','threads','logical_processors');
+    const vram=nval(d,'gpu_memory_gb','gpu_vram_gb','vram_gb','graphics_memory_gb');
+    if(cpu)$('manualCpu').title=cpu;
+    if(threads!==null)$('manualCpu').value=threads;
+    if(gpu)$('manualGpu').value=gpu;
+    if(ram!==null)$('manualRam').value=ram;
+    if(vram!==null)$('manualVram').value=vram;
+    selectedCPU=cpu?{name:cpu,threads}:null;
+    selectedGPU=gpu?{name:gpu,memory_gb:vram}:null;
+    $('hardwareStatus').textContent='PC model selected: '+(d.name||'System')+'. '+[cpu?'CPU: '+cpu:null,gpu?'GPU: '+gpu:null,ram!==null?'RAM: '+ram+' GB':null].filter(Boolean).join(' · ')+' Missing or configurable specifications remain editable. Verify the exact model variant.';
+  };
+  const models=[
+    {name:'Qwen2.5 0.5B Instruct',type:'chat',weight:0.6,params:0.5,repo:'Qwen/Qwen2.5-0.5B-Instruct-GGUF',query:'Qwen2.5 0.5B Instruct GGUF'},
+    {name:'Llama 3.2 1B Instruct',type:'chat',weight:0.9,params:1,repo:'bartowski/Llama-3.2-1B-Instruct-GGUF',query:'Llama 3.2 1B Instruct GGUF'},
+    {name:'Qwen2.5 3B Instruct',type:'chat',weight:2.2,params:3,repo:'Qwen/Qwen2.5-3B-Instruct-GGUF',query:'Qwen2.5 3B Instruct GGUF'},
+    {name:'Llama 3.1 8B Instruct',type:'chat',weight:5.0,params:8,repo:'bartowski/Meta-Llama-3.1-8B-Instruct-GGUF',query:'Llama 3.1 8B Instruct GGUF'},
+    {name:'Qwen2.5 14B Instruct',type:'chat',weight:9.5,params:14,repo:'Qwen/Qwen2.5-14B-Instruct-GGUF',query:'Qwen2.5 14B Instruct GGUF'},
+    {name:'Qwen2.5 32B Instruct',type:'chat',weight:21,params:32,repo:'Qwen/Qwen2.5-32B-Instruct-GGUF',query:'Qwen2.5 32B Instruct GGUF'},
+    {name:'Llama 3.3 70B Instruct',type:'chat',weight:43,params:70,repo:'bartowski/Meta-Llama-3.3-70B-Instruct-GGUF',query:'Llama 3.3 70B Instruct GGUF'},
+    {name:'Qwen2.5-Coder 1.5B',type:'code',weight:1.2,params:1.5,repo:'Qwen/Qwen2.5-Coder-1.5B-Instruct-GGUF',query:'Qwen2.5 Coder 1.5B GGUF'},
+    {name:'Qwen2.5-Coder 7B',type:'code',weight:5,params:7,repo:'Qwen/Qwen2.5-Coder-7B-Instruct-GGUF',query:'Qwen2.5 Coder 7B GGUF'},
+    {name:'Qwen2.5-Coder 14B',type:'code',weight:9.5,params:14,repo:'Qwen/Qwen2.5-Coder-14B-Instruct-GGUF',query:'Qwen2.5 Coder 14B GGUF'},
+    {name:'Qwen2.5-Coder 32B',type:'code',weight:21,params:32,repo:'Qwen/Qwen2.5-Coder-32B-Instruct-GGUF',query:'Qwen2.5 Coder 32B GGUF'}
+  ];
+  function gpuSpec(){
+    const d=selectedGPU||{};
+    const typedName=$('manualGpu').value.trim();
+    const name=(d.name||typedName).toLowerCase();
+    const memory=Number($('manualVram').value)||Number(nval(d,'memory_gb','vram_gb','dedicated_memory_gb'))||0;
+    const bandwidth=Number(nval(d,'memory_bandwidth_gbps','memory_bandwidth_gb_s','bandwidth_gbps'))||0;
+    const pro=/rtx\s*pro\s*6000.*blackwell|rtx\s*6000.*blackwell/.test(name);
+    return {name:typedName||d.name||'No dedicated GPU specified',memory,bandwidth,pro,architecture:nval(d,'architecture'),verified:d.verified===true};
+  }
+  async function recommend(){
+    const ram=Number($('manualRam').value),threads=Number($('manualCpu').value)||0,disk=Number($('manualDisk').value)||0,use=$('manualUse').value;
+    const gpu=gpuSpec(),out=$('manualResult');
+    out.classList.remove('hidden');
+    if(!ram||ram<1||ram>2048){out.textContent='Enter the installed system RAM in GB first.';return;}
+    out.innerHTML='<p class="muted">Evaluating model memory requirements and hardware placement…</p>';
+    const osReserve=6,contextReserve=5;
+    const usableRam=Math.max(0,ram-osReserve-contextReserve);
+    const usableVram=Math.max(0,gpu.memory-3-contextReserve);
+    const selected=models.filter(m=>m.type===(use==='code'?'code':'chat'));
+    const evaluated=selected.map(m=>{
+      const gpuOnly=gpu.memory>0&&m.weight<=usableVram;
+      const cpuOnly=m.weight<=usableRam;
+      const split=gpu.memory>0&&!gpuOnly&&m.weight<=usableVram+usableRam;
+      const fits=gpuOnly||split||cpuOnly;
+      let placement=gpuOnly?'Fully in VRAM':split?'GPU + system RAM offload':cpuOnly?'System RAM / CPU':'Does not fit';
+      let speed=null,speedLabel='No reliable matched benchmark';
+      if(gpuOnly&&gpu.bandwidth>0){
+        speed=Math.min(220,(gpu.bandwidth*0.76)/m.weight);
+        speedLabel='Estimated memory-bandwidth model';
+      }
+      if(gpu.pro&&m.params===70&&gpuOnly){
+        speed=31.8;
+        speedLabel='Published measurement: StorageReview, Llama 3.1 70B';
+      }
+      if(split&&speed!==null){speed*=Math.max(.18,usableVram/m.weight);speedLabel='Rough split-offload estimate; highly configuration-dependent';}
+      return {...m,fits,placement,speed,speedLabel,gpuOnly,split,cpuOnly};
+    }).filter(m=>m.fits).sort((a,b)=>a.weight-b.weight);
+    const cpuName=selectedCPU?.name||$('manualCpu').title||'Not identified';
+    const gpuLine=esc(gpu.name)+(gpu.memory?' · '+gpu.memory+' GB VRAM':' · VRAM not supplied')+(gpu.bandwidth?' · '+gpu.bandwidth+' GB/s bandwidth':'');
+    const benchLink='https://www.storagereview.com/review/nvidia-rtx-pro-6000-workstation-gpu-review-blackwell-architecture-and-96-gb-for-pro-workflows';
+    out.innerHTML='<h3>PC recommendation results</h3><p class="muted">'+gpuLine+'<br>System RAM: '+ram+' GB · CPU: '+esc(cpuName)+' · Logical threads: '+(threads||'not supplied')+'</p>'+
+      '<div class="stats"><div class="stat"><strong>'+usableVram.toFixed(1)+' GB</strong><small>Estimated usable VRAM</small></div><div class="stat"><strong>'+usableRam.toFixed(1)+' GB</strong><small>Estimated usable system RAM</small></div><div class="stat"><strong>'+evaluated.length+'</strong><small>Models passing memory fit</small></div></div>'+
+      '<p class="note">Planning reserve: 3 GB VRAM plus 5 GB context/runtime, and 6 GB system RAM plus 5 GB context/runtime. Actual KV-cache use depends on context length, architecture and runtime. Weight sizes are approximate Q4 estimates; always check the selected GGUF file.</p>'+
+      (gpu.pro?'<p class="note"><strong>Reference benchmark:</strong> RTX PRO 6000 Blackwell measured 31.84 tokens/s on Llama 3.1 70B in StorageReview testing. <a href="'+benchLink+'" target="_blank" rel="noopener">Read benchmark ↗</a></p>':'<p class="note">Tokens/s are shown only as estimates from known GPU memory bandwidth, or as a published benchmark when a direct match exists. CPU-only speed is not fabricated from core count.</p>')+
+      (evaluated.length?'<h3>Models your PC can load</h3>'+evaluated.map(m=>'<article class="model"><div class="row"><h3>'+esc(m.name)+'</h3><span class="pill">~'+m.weight+' GB Q4 weights</span></div><p><strong>'+esc(m.placement)+'</strong> · '+m.params+'B parameters</p><p>'+ (m.speed!==null?'Estimated generation: <strong>'+m.speed.toFixed(1)+' tokens/s</strong> · '+esc(m.speedLabel):'Generation speed: insufficient matched benchmark data')+'</p><p class="note">This is a capacity/placement recommendation, not a guarantee. Real speed depends on runtime, quantization, context, CPU, power and thermal limits.</p><div class="repo-results" data-query="'+esc(m.query)+'"><span class="note">Finding downloadable GGUF repositories…</span></div></article>').join(''):'<p>No model in the current starter set fits the estimated memory. Increase RAM/VRAM or use a smaller quantization/model.</p>')+
+      (disk?' <p class="note">Free storage entered: '+disk+' GB. Check each download size; the browser cannot verify available disk space.</p>':'');
+    out.querySelectorAll('.repo-results').forEach(async box=>{
+      try{
+        const q=box.dataset.query;
+        const res=await fetch('https://huggingface.co/api/models?search='+encodeURIComponent(q)+'&filter=gguf&sort=downloads&direction=-1&limit=3');
+        if(!res.ok)throw Error('Search unavailable');
+        const items=(await res.json()).filter(x=>x.id).slice(0,3);
+        box.innerHTML=items.length?items.map(x=>'<div class="model"><strong>'+esc(x.id)+'</strong><p class="note">Downloads: '+Number(x.downloads||0).toLocaleString()+'</p><a href="https://huggingface.co/'+esc(x.id)+'" target="_blank" rel="noopener">Open GGUF repository ↗</a><div class="files" data-files-for="'+esc(x.id)+'">Loading files…</div></div>').join(''):'<p class="note">No matching GGUF repository found. Search the model name in the library below.</p>';
+        box.querySelectorAll('[data-files-for]').forEach(el=>files(el.dataset.filesFor,el));
+      }catch(e){box.textContent='Could not reach Hugging Face right now; the hardware analysis above is still available.';}
+    });
+  }
+  if($('manualRecommend'))$('manualRecommend').onclick=recommend;
+})();
+</script></body></html>
