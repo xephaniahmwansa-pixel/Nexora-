@@ -9,6 +9,65 @@
 <div id="pcSearchPanel"><label>Search laptop or workstation model<input id="pcSearch" type="search" placeholder="e.g. Dell XPS 15 9530, Lenovo Legion 5, HP ZBook"></label><div class="actions"><button type="button" id="pcSearchBtn">Search PC on Google</button></div><div id="googlePcPanel" class="model hidden" aria-live="polite"><strong id="googlePcTitle">Google search</strong><p class="note">Check the exact configuration, manufacturer specifications and independent AI model benchmarks before choosing a model.</p><a id="googlePcLink" href="#" target="_blank" rel="noopener">Open Google results ↗</a></div><p class="note">Step 1: enter your exact PC model. Step 2: tap Search PC on Google. Step 3: use the Google window to verify the specifications, then enter them below.</p></div>
 
 <div id="hardwareStatus" class="note" aria-live="polite">Hardware database loads when you search. No account or API key required.</div><div id="hardwareResults" class="hardwareResults"></div>
+
+<div class="model" id="componentLookup">
+  <h3>Look up individual components (optional)</h3>
+  <p class="note">Search a CPU or GPU if you know its name. Select a result to fill in the fields below. You can also enter everything manually.</p>
+  <div class="grid" style="margin-top:10px">
+    <div class="card half" style="padding:14px">
+      <label>Search processor<input id="cpuSearch" type="search" placeholder="e.g. Intel Core i7-13700H"></label>
+      <div id="cpuResults" class="hardwareResults"></div>
+    </div>
+    <div class="card half" style="padding:14px">
+      <label>Search graphics card<input id="gpuSearch" type="search" placeholder="e.g. NVIDIA RTX 4070 Laptop GPU"></label>
+      <div id="gpuResults" class="hardwareResults"></div>
+    </div>
+  </div>
+</div>
+
+<div class="model" id="manualProfile">
+  <h3>Enter or confirm your PC specifications</h3>
+  <p class="note">Use the exact configuration of your PC. If a value is unknown, leave it blank; installed system RAM is required for recommendations.</p>
+  <div class="grid" style="margin-top:10px">
+    <div class="card third" style="padding:14px">
+      <label>System RAM (GB) *
+        <input id="manualRam" type="number" min="1" max="2048" step="1" placeholder="e.g. 32">
+      </label>
+    </div>
+    <div class="card third" style="padding:14px">
+      <label>CPU logical threads
+        <input id="manualCpu" type="number" min="1" max="512" step="1" placeholder="e.g. 16">
+      </label>
+    </div>
+    <div class="card third" style="padding:14px">
+      <label>Free storage (GB)
+        <input id="manualDisk" type="number" min="0" max="100000" step="1" placeholder="e.g. 250">
+      </label>
+    </div>
+    <div class="card half" style="padding:14px">
+      <label>GPU model
+        <input id="manualGpu" type="text" placeholder="e.g. NVIDIA RTX 4070">
+      </label>
+    </div>
+    <div class="card half" style="padding:14px">
+      <label>Dedicated GPU VRAM (GB)
+        <input id="manualVram" type="number" min="0" max="2048" step="0.5" placeholder="e.g. 12">
+      </label>
+    </div>
+    <div class="card half" style="padding:14px">
+      <label>What will you use the AI for?
+        <select id="manualUse">
+          <option value="chat">Chat, writing and general tasks</option>
+          <option value="code">Programming and coding</option>
+        </select>
+      </label>
+    </div>
+    <div class="card half" style="padding:14px;display:flex;align-items:end">
+      <button type="button" id="manualRecommend" style="width:100%">Find compatible AI models</button>
+    </div>
+  </div>
+  <div id="manualResult" class="model hidden" aria-live="polite"></div>
+</div>
 <p class="note">Data: <a href="https://github.com/GetTechAPI/TechAPI" target="_blank" rel="noopener">GetTechAPI</a>, CC BY-SA 4.0. Verification varies by record; unknown values are not guessed.</p>
 </div></section>
 <section id="results" class="grid hidden"><div class="card"><div class="row"><h2>Your device profile</h2><span class="pill" id="grade">NOT TESTED</span></div><div class="stats"><div class="stat"><strong id="ram">—</strong><small>Estimated RAM</small></div><div class="stat"><strong id="threads">—</strong><small>Logical CPU threads</small></div><div class="stat"><strong id="speed">—</strong><small>Browser test score</small></div></div><div class="bar"><i id="meter"></i></div><p class="muted" id="summary">Run the test to build your profile.</p><p class="note" id="limits"></p></div><div class="card half"><h2>Recommended model range</h2><div id="recommendation" class="muted">Your suggested model sizes will appear here.</div></div><div class="card half"><h2>Hardware notes</h2><div id="hardware" class="muted">Browser-visible information only.</div></div></section>
