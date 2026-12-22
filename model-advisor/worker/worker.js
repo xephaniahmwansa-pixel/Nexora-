@@ -41,7 +41,7 @@ export default {
     if (!response.ok) return new Response(JSON.stringify({ error: "AI provider request failed", status: response.status }), { status: 502, headers: { ...headers, "Content-Type": "application/json" } });
     let answer = result.choices && result.choices[0] && result.choices[0].message && result.choices[0].message.content;
     if (!answer) return new Response(JSON.stringify({ error: "AI provider returned no answer" }), { status: 502, headers: { ...headers, "Content-Type": "application/json" } });
-    answer = answer.trim().replace(/^\`\`\`json\\s*/i, "").replace(/^\`\`\`/, "").replace(/\`\`\`$/, "");
+    answer = answer.trim().replace(/^```json\s*/i, "").replace(/^```/, "").replace(/```$/, "");
     let plan;
     try { plan = JSON.parse(answer); } catch {
       return new Response(JSON.stringify({ error: "AI returned an invalid recommendation format. Try again.", raw: answer.slice(0, 1200) }), { status: 502, headers: { ...headers, "Content-Type": "application/json" } });
