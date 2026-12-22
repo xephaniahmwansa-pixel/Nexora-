@@ -2,37 +2,34 @@
 
 GitHub Pages app: https://xephaniahmwansa-pixel.github.io/Nexora-/model-advisor/
 
-## Current features
-- Manual PC profile: system RAM, CPU threads, GPU, dedicated VRAM, free storage and use case.
-- Hardware-aware estimates that distinguish VRAM-resident, split GPU/system-RAM, and system-RAM-only placement.
-- Dense and MoE discovery candidates; MoE active parameters are treated separately from total weight memory.
+## Features
+- Local browser test for logical CPU threads, an optional browser memory hint and a JavaScript workload score.
+- Manual PC profile for system RAM, CPU threads, GPU name, dedicated VRAM, free storage and use case.
+- Hardware lookup with two paths: search laptop models and variants by brand/model, or search CPU and GPU records independently and combine them into a custom PC profile.
+- Selected hardware fills editable PC fields; unknown or variant-dependent values remain for the user to confirm.
+- Hardware-aware model fit estimates distinguish VRAM-resident, split GPU/system-RAM and system-RAM-only placement.
+- Dense and MoE discovery candidates, with active parameters distinguished from total weight memory.
 - Live Hugging Face GGUF repository discovery and automatic listing of individual GGUF files.
-- Exact-match public benchmark evidence for RTX PRO 6000 Blackwell / Qwen3.8 125B (6B active), with no fabricated speed estimates for other combinations.
-- AI-generated model recommendations through a Cloudflare Worker using Pollinations' Classic text endpoint. No provider API key or account setup is required for this integration.
+- Benchmark speeds are displayed only for an exact stored hardware/model match; otherwise Nexora reports fit and placement without inventing tokens-per-second.
 
-## Enable AI recommendations (free, no API key)
+## Hardware data source
 
-The GitHub Pages site calls the included Cloudflare Worker. The Worker sends the user's raw PC specifications to Pollinations Classic for AI model selection, then searches Hugging Face for matching GGUF repositories.
+Nexora queries the public static JSON API from [GetTechAPI](https://github.com/GetTechAPI/TechAPI):
+- CPUs: https://gettechapi.github.io/TechAPI/v1/cpus/search.json
+- GPUs: https://gettechapi.github.io/TechAPI/v1/gpus/search.json
+- Laptops: https://gettechapi.github.io/TechAPI/v1/laptops/search.json
 
-1. In Cloudflare Dashboard, open **Workers & Pages** and create a Worker.
-2. Paste the complete contents of `model-advisor/worker/worker.js` into its editor and deploy.
-3. No AI provider secret, `AI_API_KEY`, `AI_MODEL`, or `AI_BASE_URL` variables are required.
-4. Copy the deployed Worker URL.
-5. Open Nexora Model Advisor, enter PC specifications, paste the Worker URL into **Optional secure AI backend URL**, then click **Let AI choose models for my PC**.
+No API key or paid AI backend is required. Search indexes are loaded on demand and cached in the current page session. Full records are requested only after a user selects a result.
 
-The Worker accepts browser requests from `https://xephaniahmwansa-pixel.github.io`. The Pollinations Classic service is free and does not require an API key, but it is rate-limited and availability/quotas can change. If the free endpoint is busy or unavailable, wait and retry. Do not treat the service as an unlimited or guaranteed-uptime backend.
+**Data licence and attribution:** TechAPI data is licensed CC BY-SA 4.0. Attribution: [GetTechAPI / TechAPI](https://github.com/GetTechAPI/TechAPI). Adapted data must retain the share-alike terms. Nexora's own code is separate from the dataset licence.
 
-## How recommendations work
+The dataset includes thousands of CPU, GPU and laptop records, but verification coverage differs by collection. Laptop coverage is especially incomplete; many entries identify a product but do not contain a complete configuration. The database does not currently provide a dedicated prebuilt-desktop collection. For desktop towers, workstations and custom builds, use component search and manually confirm RAM, VRAM and storage.
 
-The AI receives the raw PC specifications and independently selects and ranks models; it is not given the website's deterministic shortlist. It considers dense and MoE architectures, total versus active parameters, quantization, weight memory, context/KV cache, VRAM, system RAM, CPU, GPU and offload. Hugging Face is queried afterward to attach real GGUF repository matches and downloadable files.
+## Model recommendations and accuracy
 
-The AI is instructed not to invent benchmark speeds. Unless an exact benchmark for the same hardware, model, quantization and runtime is available, it should describe performance qualitatively. AI estimates can still be wrong; verify model file sizes and runtime requirements before downloading.
+Q4 weight sizes are planning estimates and vary by model/quantization. Context/KV cache, runtime buffers and the operating system use additional memory. A model split between VRAM and system RAM can run much slower than one fully resident in VRAM. Real speed depends on GPU architecture, memory bandwidth, CPU, PCIe, runtime, drivers, context and quantization.
 
-## Accuracy and privacy notes
-
-Q4 weight sizes are planning estimates and vary by model/quantization. Context/KV cache, runtime buffers and OS use extra memory. A model split between VRAM and system RAM can run much slower than one fully resident in VRAM. Real speed depends on GPU architecture, memory bandwidth, CPU, PCIe, runtime, drivers, context and quantization.
-
-Browser APIs cannot reliably detect exact GPU, VRAM, free disk, thermals or actual local inference speed. Hugging Face discovery requires internet access. PC specifications entered into the advisor are sent to the Cloudflare Worker and then to Pollinations for inference; do not submit sensitive information.
+Browser APIs cannot reliably detect exact GPU, VRAM, free disk, thermals or actual local inference speed. Hugging Face discovery requires internet access. Hardware search queries go to GetTechAPI; model searches go to Hugging Face.
 
 ## Benchmark references
 - RTX PRO 6000 Blackwell llama.cpp results: https://llamaperf.com/engine/llama-cpp/rtx-pro-6000-blackwell
